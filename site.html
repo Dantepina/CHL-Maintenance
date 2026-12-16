@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classic Harbor Line Boston Maintenance</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#172936;background:#f1f5f5;--navy:#112c39;--teal:#087568;--muted:#536875;--line:#dbe4e5}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #24a894;outline-offset:3px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}aside{background:var(--navy);color:#fff;padding:34px 22px;display:flex;flex-direction:column;gap:32px}.brand{display:grid;gap:12px;font-weight:750;line-height:1.2}.brand img{display:block;width:100%;max-width:176px;height:auto;background:#fff;border-radius:9px;padding:7px}.brand span{font-size:.93rem}.side-note{margin-top:auto;color:#bad0d5;font-size:.8rem}.nav{display:grid;gap:6px}.nav button{background:transparent;border:0;text-align:left;color:#d0dfe2;padding:12px;border-radius:8px}.nav button[aria-current=page]{background:#244653;color:white;font-weight:700}.nav button:hover{background:#244653}main{max-width:1500px;width:100%;padding:42px clamp(20px,4vw,62px)}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.1rem,4vw,3rem);letter-spacing:-.055em}h2{font-size:1.2rem;letter-spacing:-.02em}h3{font-size:1.04rem}.heading,.bar,.actions,.filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.heading{margin-bottom:27px}.sub,.muted,small{color:var(--muted)}.sub{margin-top:5px}.button{padding:9px 13px;border:1px solid var(--line);background:#fff;color:#203b46;border-radius:8px;font-weight:650;white-space:nowrap}.button:hover{border-color:#699b92}.primary{background:var(--teal);color:white;border-color:var(--teal)}.small{padding:5px 9px;font-size:.85rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px;margin:0 0 18px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px}.card{padding:20px}.card .metric{display:block;font-size:2.25rem;letter-spacing:-.06em;margin-top:6px}.card button{margin-top:12px}.panel{margin-bottom:18px;overflow:hidden}.bar{padding:16px 18px}.notice{padding:14px 17px;background:#e2f3ef;border:1px solid #c5e5de;border-radius:10px;margin-bottom:18px;color:#174c44}.scroller{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:11px 16px;border-top:1px solid #e5ecec;vertical-align:middle}th{background:#f7f9f9;font-size:.76rem;text-transform:uppercase;letter-spacing:.055em;color:var(--muted)}td{font-size:.9rem}td small{display:block;margin-top:2px}.pill{display:inline-block;padding:4px 8px;border-radius:100px;font-size:.76rem;font-weight:700;white-space:nowrap;background:#e8eff0;color:#354f5c}.late{background:#ffe6df;color:#972e25}.soon{background:#fff0cc;color:#785007}.ok{background:#e1f3e9;color:#235c41}.empty{padding:24px;color:var(--muted)}select,input,textarea{padding:8px 10px;border:1px solid #bdcdcf;border-radius:7px;background:#fff;color:#172936;min-width:0;max-width:100%}.filters select{max-width:230px}dialog{border:1px solid var(--line);border-radius:14px;padding:22px;width:min(550px,calc(100% - 28px));max-height:90vh;color:inherit}dialog::backdrop{background:#092332aa}form{display:grid;gap:13px;margin-top:15px}label{display:grid;gap:5px;font-size:.9rem;font-weight:650}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-error{color:#972e25}.reference{padding:0 18px 18px;line-height:1.65}.toast{margin-bottom:12px;color:#174c44}.toast:empty{display:none}.source{font-size:.8rem}.stack{display:grid;gap:4px}
+@media(max-width:760px){.brand{display:flex;align-items:center}.brand img{max-width:86px;padding:4px}.layout{display:block}aside{padding:14px;gap:10px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.side-note{display:none}main{padding:22px 14px}.heading{align-items:start}.cards{gap:8px}.card{padding:13px}}
+</style></head><body><div class="layout"><aside><div class="brand"><img src="__BOSTON_LOGO__" alt="" width="596" height="396"><span>Classic Harbor Line Boston Maintenance</span></div><nav class="nav" aria-label="Main"></nav><div class="side-note">Local workspace<br>Reminders appear while open</div></aside><main><div id="toast" class="toast" role="status"></div><div id="view"></div></main></div>
+<dialog id="editor" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><form id="editor-form"></form></dialog>
+<script id="seed" type="application/json">__SEED__</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const key = 'fleet-maintenance-v1';
+const seed = JSON.parse($('#seed').textContent);
+let data = structuredClone(seed);
+try { data = JSON.parse(localStorage.getItem(key)) || seed; }
+catch { $('#toast').textContent = 'Local storage could not be read. Check your browser settings before saving.'; }
+const northernLightsReadingDate = '2026-12-15';
+if (!data.northernLightsDecember15Loaded) {
+  const readings = {a0: 966, a1: 965, a2: 1758, a3: 20723};
+  for (const item of data.assets) {
+    const reading = readings[item.id];
+    if (item.vessel !== '0' || reading == null) continue;
+    if (item.readingDate > northernLightsReadingDate || item.reading > reading) continue;
+    item.reading = reading;
+    item.readingDate = northernLightsReadingDate;
+  }
+  data.northernLightsDecember15Loaded = true;
+  try { localStorage.setItem(key, JSON.stringify(data)); }
+  catch { $('#toast').textContent = 'Northern Lights readings are loaded. This browser could not save them locally.'; }
+}
+const pages = ['Dashboard','Vessels','Schedule','History','Engine models'];
+let page = 'Dashboard', vesselFilter = '', assetFilter = '', statusFilter = '', detail = null;
+const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const asset = id => data.assets.find(a=>a.id===id);
+const vessel = id => data.vessels.find(v=>v.id===id);
+const uid = () => crypto.randomUUID();
+const num = value => value === '' || value == null ? null : Number(value);
+const fmt = value => new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(value);
+const pad = n => String(n).padStart(2,'0');
+function today() {
+  const now = new Date();
+  return [now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join('-');
+}
+const dayNumber = value => Date.parse(value+'T00:00:00Z') / 86400000;
+const displayDate = value => value ? new Date(value+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : '—';
+const addDays = (date,days) => new Date((dayNumber(date)+days)*86400000).toISOString().slice(0,10);
+const labels = ['Overdue','Due now','Due soon','Scheduled','Needs reading','Needs schedule','Completed'];
+function status(task) {
+  const reading = asset(task.asset)?.reading;
+  const days = task.dueDate ? dayNumber(task.dueDate)-dayNumber(today()) : null;
+  const hours = task.dueHours != null && reading != null ? task.dueHours-reading : null;
+  const values = [days,hours].filter(x=>x!=null);
+  let rank = 5;
+  if (task.done) rank = 6;
+  else if(values.some(x=>x<0)) rank = 0;
+  else if(values.includes(0)) rank = 1;
+  else if((days!=null && days<=task.leadDays) || (hours!=null && hours<=task.leadHours)) rank = 2;
+  else if(task.dueHours!=null && reading==null) rank = 4;
+  else if(values.length) rank = 3;
+  return {rank,days,hours};
+}
+const btn = (label,action,id='',style='') => `<button type="button" class="button ${style}" data-action="${action}" data-id="${esc(id)}">${esc(label)}</button>`;
+const heading = (title,sub,actions='')=>`<div class="heading"><div><h1>${esc(title)}</h1><p class="sub">${esc(sub)}</p></div><div class="actions">${actions}</div></div>`;
+const option = (value,label,selected) => `<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`;
+const select = (name,options,value) => `<select name="${name}" aria-label="${name==='asset'?'Equipment':name==='state'?'Status':'Vessel'}">${options.map(([id,label])=>option(id,label,value)).join('')}</select>`;
+const vesselOptions = () => data.vessels.map(v=>[v.id,v.name]);
+const equipmentOptions = vid => data.assets.filter(a=>!vid||a.vessel===vid).map(a=>[a.id,vid?a.name:`${vessel(a.vessel).name} · ${a.name}`]);
+function filters(showStatus=false) {
+  return `<div class="filters">${select('vessel',[['','All vessels'],...vesselOptions()],vesselFilter)}${select('asset',[['','All equipment'],...equipmentOptions(vesselFilter)],assetFilter)}${showStatus?select('state',[['','All statuses'],...labels.map((s,i)=>[String(i),s])],statusFilter):''}</div>`;
+}
+const matches = row => (!vesselFilter || row.vessel===vesselFilter) && (!assetFilter || row.asset===assetFilter);
+const table = (columns,rows,empty) => rows.length ? `<div class="scroller"><table><thead><tr>${columns.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<p class="empty">${esc(empty)}</p>`;
+function taskTable(tasks,empty) {
+  const sorted = tasks.map(t=>({t,...status(t)})).sort((a,b)=>a.rank-b.rank ||
+    (a.days??Infinity)-(b.days??Infinity) || (a.hours??Infinity)-(b.hours??Infinity));
+  const rows = sorted.map(({t,rank,days,hours})=>{
+    const targets = [];
+    if(t.dueDate) targets.push(`${displayDate(t.dueDate)} · ${days===0?'today':days<0?`${-days}d overdue`:`${days}d left`}`);
+    if(t.dueHours!=null) targets.push(`${fmt(t.dueHours)} h${hours==null?'':hours<0?` · ${fmt(-hours)} h overdue`:` · ${fmt(hours)} h left`}`);
+    return `<tr><td><strong>${esc(t.name)}</strong><small>${esc(vessel(t.vessel)?.name)} · ${esc(asset(t.asset)?.name||'Vessel-wide')}</small></td><td><span class="pill ${['late','soon','soon','ok'][rank]||''}">${labels[rank]}</span></td><td><div class="stack">${targets.join('<br>')||'—'}</div></td><td><div class="actions" style="justify-content:flex-start">${btn('Edit','task',t.id,'small')}${t.done?'':btn('Log','log',t.id,'small')}</div></td></tr>`;
+  });
+  return table(['Task','Status','Due','Actions'],rows,empty);
+}
+function dashboard() {
+  const active = data.tasks.filter(t=>!t.done);
+  const counts = labels.map((_,i)=>active.filter(t=>status(t).rank===i).length);
+  const alerts = active.filter(t=>status(t).rank<=2 && matches(t));
+  const pending = data.assets.filter(a=>a.reading==null && active.some(t=>t.asset===a.id && t.dueHours!=null)).length;
+  const cards = [['Overdue',counts[0],'late'],['Due now or soon',counts[1]+counts[2],'soon'],['Vessels',data.vessels.length,'']];
+  return heading('Maintenance dashboard','Track service across your fleet.',btn('Update hours','reading')+btn('Log maintenance','log','','primary'))+
+    `<div class="cards">${cards.map(([label,n,tone])=>`<div class="card"><span class="pill ${tone}">${label}</span><strong class="metric">${n}</strong></div>`).join('')}</div>`+
+    (pending?`<div class="notice"><strong>${pending} equipment meters need a reading.</strong> Enter current hours to activate their hour-based reminders. ${btn('Update hours','reading','','small')}</div>`:'')+
+    `<section class="panel"><div class="bar"><h2>Needs attention</h2>${filters()}</div>${taskTable(alerts,'No overdue or upcoming reminders for this selection.')}</section>`;
+}
+function vesselPage() {
+  if(!detail) return heading('Vessels','Open a vessel to view its equipment, readings, and parts reference.',btn('Add vessel','vessel-new','','primary'))+`<div class="cards">${data.vessels.map(v=>`<section class="card"><h2>${esc(v.name)}</h2><p class="sub">${data.assets.filter(a=>a.vessel===v.id).length} equipment items</p>${btn('Open vessel','open-vessel',v.id)}</section>`).join('')}</div>`;
+  const v=vessel(detail);
+  const rows=data.assets.filter(a=>a.vessel===detail).map(a=>`<tr><td><strong>${esc(a.name)}</strong><small>${esc(a.kind)}</small></td><td>${esc(a.model||'—')}</td><td>${a.reading==null?'—':fmt(a.reading)+' h'}<small>${a.readingDate?displayDate(a.readingDate):'No reading entered'}</small></td><td><div class="actions" style="justify-content:flex-start">${btn('Tasks','asset-tasks',a.id,'small')}${btn('Edit','asset-edit',a.id,'small')}${btn('Update hours','reading',a.id,'small')}</div></td></tr>`);
+  return btn('← All vessels','all-vessels','','small')+
+    heading(v.name,'Equipment and maintenance records',btn('Edit vessel','vessel-edit',v.id)+btn('Add equipment','asset-new',v.id)+btn('New task','new-task',v.id,'primary'))+
+    `<section class="panel"><div class="bar"><h2>Equipment</h2></div>${table(['Equipment','Model','Latest reading','Actions'],rows,'Add an engine, generator, or other component.')}</section>
+    <section class="panel"><div class="bar"><h2>Maintenance schedule</h2>${btn('Filter schedule','vessel-tasks',v.id,'small')}</div>${taskTable(data.tasks.filter(t=>t.vessel===v.id&&!t.done).slice(0,8),'No active maintenance tasks.')}</section>`+
+    (v.reference?.length?`<details class="panel"><summary class="bar">Quick order reference</summary><div class="reference"><p class="source muted">Source · Vessel Quick Order Sheets.xlsx</p><ul>${v.reference.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div></details>`:'');
+}
+function historyPage(){
+  const rows=data.history.filter(matches).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<tr><td>${displayDate(h.date)}</td><td><strong>${esc(h.name)}</strong><small>${esc(vessel(h.vessel)?.name)} · ${esc(asset(h.asset)?.name||'Vessel-wide')}</small></td><td>${h.hours==null?'—':fmt(h.hours)+' h'}</td><td>${esc(({I:'Inspect',C:'Change',R:'R'})[h.action]||h.action)} ${esc(h.notes)}${h.source?`<small>Maintenance workbook · ${esc(h.source)}</small>`:''}</td></tr>`);
+  return heading('Service history','Review completed work and meter readings at service.',btn('Log maintenance','log','','primary'))+`<section class="panel"><div class="bar"><h2>Completed work</h2>${filters()}</div>${table(['Service date','Task','At service','Action and notes'],rows,'No service records for this selection.')}</section>`;
+}
+const modelList = () => [...new Set(data.assets.map(a=>a.model).filter(Boolean))].sort();
+function modelsPage(){
+  const rows = modelList().map(model=>`<tr><td><strong>${esc(model)}</strong></td><td>${data.assets.filter(a=>a.model===model).map(a=>`<div>${esc(vessel(a.vessel).name)} · ${esc(a.name)}</div>`).join('')}</td></tr>`);
+  return heading('Engine models','Models assigned to your fleet equipment.')+`<section class="panel"><div class="bar"><h2>Model catalog</h2></div>${table(['Model','Installed on'],rows,'Add models to your equipment to build the catalog.')}</section>`;
+}
+function render(){
+  $('.nav').innerHTML=pages.map(p=>`<button type="button" data-action="nav" data-id="${p}" ${p===page?'aria-current="page"':''}>${p}</button>`).join('');
+  const views = {Dashboard:dashboard,Vessels:vesselPage,History:historyPage,'Engine models':modelsPage,Schedule:()=>heading('Maintenance schedule','Manage date-based and operating-hour targets.',btn('New task','new-task',vesselFilter,'primary'))+`<section class="panel"><div class="bar"><h2>Tasks</h2>${filters(true)}</div>${taskTable(data.tasks.filter(t=>matches(t)&&(!statusFilter||String(status(t).rank)===statusFilter)),'No tasks match these filters.')}</section>`};
+  $('#view').innerHTML=views[page]();
+}
+const dialog=$('#editor'), form=$('#editor-form');
+const input = (label,name,value='',attributes='') => `<label>${label}<input name="${name}" value="${esc(value)}" ${attributes}></label>`;
+const field = (label,name,options,value) => `<label>${label}${select(name,options,value)}</label>`;
+const grid = (...fields) => `<div class="fields">${fields.join('')}</div>`;
+const integer='type="number" min="1" step="1"';
+const meter='type="number" min="0" step="any"';
+const date='type="date"';
+const requireText = (value,label) => {
+  const clean=value.trim();
+  if(!clean) throw new Error('Enter '+label+'.');
+  return clean;
+};
+let onSave, onChange;
+function edit(title,markup,save,change){
+  $('#dialog-title').textContent=title;
+  form.innerHTML=markup+`<p class="form-error" role="alert"></p><div class="actions" style="justify-content:flex-end">${btn('Cancel','cancel')}<button class="button primary">Save</button></div>`;
+  onSave=save;
+  onChange=change;
+  dialog.showModal();
+}
+form.addEventListener('change',e=>onChange?.(e.target));
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const previous=data;
+  try {
+    const persisted=JSON.parse(localStorage.getItem(key));
+    if(persisted && JSON.stringify(persisted)!==JSON.stringify(previous)){
+      throw new Error('This workspace changed in another tab. Cancel and reopen the form.');
+    }
+    data=structuredClone(previous);
+    const message=onSave(Object.fromEntries(new FormData(form)));
+    localStorage.setItem(key,JSON.stringify(data));
+    dialog.close();
+    $('#toast').textContent=message;
+    render();
+  } catch(error) {
+    data=previous;
+    $('.form-error').textContent=error.name==='QuotaExceededError'?'Your browser could not save. Local storage may be full or unavailable.':error.message;
+  }
+});
+function vesselEditor(id){
+  const v=vessel(id);
+  edit(v?'Edit vessel':'Add vessel',input('Vessel name','name',v?.name,'required maxlength="100"'),f=>{
+    const name=requireText(f.name,'a vessel name');
+    if(data.vessels.some(v=>v.id!==id&&v.name.toLowerCase()===name.toLowerCase())) throw new Error('A vessel with this name already exists.');
+    if(v) vessel(id).name=name;
+    else data.vessels.push({id:uid(),name,reference:[]});
+    return 'Vessel saved.';
+  });
+}
+function equipmentEditor(vid,id){
+  const a=asset(id);
+  edit(a?'Edit equipment':'Add equipment',input('Equipment name','name',a?.name,'required maxlength="100"')+
+    field('Equipment type','kind',[['Engine','Engine'],['Generator','Generator'],['Component','Component']],a?.kind||'Engine')+
+    input('Model','model',a?.model,'list="models" maxlength="100"')+
+    `<datalist id="models">${modelList().map(m=>option(m,m,'')).join('')}</datalist>`,f=>{
+      const item={name:requireText(f.name,'an equipment name'),kind:f.kind,model:f.model.trim()};
+      if(a) Object.assign(asset(id),item);
+      else data.assets.push({...item,id:uid(),vessel:vid,reading:null,readingDate:''});
+      return 'Equipment saved.';
+    });
+}
+function readingEditor(id){
+  if(!data.assets.length) return $('#toast').textContent='Add equipment to a vessel before entering hours.';
+  const selected=asset(id)||data.assets[0];
+  const readingHelp=a=>a.reading==null?'No reading entered.':`Last reading: ${fmt(a.reading)} h on ${displayDate(a.readingDate)}.`;
+  edit('Update operating hours',field('Equipment','asset',equipmentOptions(''),selected.id)+
+    `<p class="muted" id="reading-help">${readingHelp(selected)}</p>`+
+    grid(input('Current hours','hours',selected.reading??'',meter+' required'),input('Reading date','date',today(),date+` required max="${today()}"`)),f=>{
+      const a=asset(f.asset), hours=Number(f.hours);
+      if(a.reading!=null && (hours<a.reading || f.date<a.readingDate)) throw new Error('Enter a reading at or above the last value, with a date on or after the last reading.');
+      a.reading=hours;
+      a.readingDate=f.date;
+      return 'Hours saved. Reminders updated.';
+    },target=>{
+      if(target.name!=='asset') return;
+      const a=asset(target.value);
+      $('#reading-help').textContent=readingHelp(a);
+      form.elements.hours.value=a.reading??'';
+    });
+}
+function taskEditor(vid,id){
+  const t=data.tasks.find(t=>t.id===id);
+  const selected=t?.vessel||vid||data.vessels[0]?.id;
+  if(!selected) return $('#toast').textContent='Add a vessel before creating tasks.';
+  const options=v=>[['','Vessel-wide'],...equipmentOptions(v)];
+  const editDone=t?.done?`<label><span><input type="checkbox" name="reopen"> Reopen completed task</span></label>`:'';
+  edit(t?'Edit task':'New task',
+    input('Task name','name',t?.name,'required maxlength="160"')+
+    grid(field('Vessel','vessel',vesselOptions(),selected),field('Equipment','asset',options(selected),t?.asset||''))+
+    grid(input('Next due date','dueDate',t?.dueDate,date),input('Next due at hours','dueHours',t?.dueHours,meter))+
+    grid(input('Repeat every (days)','days',t?.days,integer),input('Repeat every (hours)','hours',t?.hours,meter))+
+    grid(input('Remind ahead (days)','leadDays',t?.leadDays??14,integer.replace('min="1"','min="0"')+' required'),input('Remind ahead (hours)','leadHours',t?.leadHours??25,meter+' required'))+
+    `<p class="source muted">Both due targets can be set. The first reached triggers the reminder. Repeat intervals start from the recorded service.</p>`+
+    (t?.source?`<p class="source muted">Maintenance workbook · ${esc(t.source)}</p>`:'')+editDone,f=>{
+      const task={name:requireText(f.name,'a task name'),vessel:f.vessel,asset:f.asset,dueDate:f.dueDate,dueHours:num(f.dueHours),days:num(f.days),hours:num(f.hours),leadDays:Number(f.leadDays),leadHours:Number(f.leadHours)};
+      if(task.hours===0) throw new Error('Use a positive hour interval, or leave it blank.');
+      if(!task.asset && (task.dueHours!=null||task.hours!=null)) throw new Error('Choose equipment for an hour-based task.');
+      if(task.days && !task.dueDate) throw new Error('Enter the first due date for the repeat schedule.');
+      if(task.hours && task.dueHours==null) throw new Error('Enter the first hour target for the repeat schedule.');
+      if(t) Object.assign(data.tasks.find(row=>row.id===id),task,{done:t.done&&!f.reopen});
+      else data.tasks.push({...task,id:uid(),done:false});
+      return 'Task saved.';
+    },target=>{
+      if(target.name==='vessel') form.elements.asset.innerHTML=options(target.value).map(([id,label])=>option(id,label,'')).join('');
+    });
+}
+function miscEditor(vid){
+  const selected = vid || data.vessels[0]?.id;
+  if (!selected) return $('#toast').textContent = 'Add a vessel before logging work.';
+  const equipment = id => [['','Vessel-wide'],...equipmentOptions(id)];
+  edit('Log completed misc work',
+    input('Work completed','name','','required maxlength="160"')+
+    grid(field('Vessel','vessel',vesselOptions(),selected),field('Equipment','asset',equipment(selected),''))+
+    grid(input('Service date','date',today(),date+` required max="${today()}"`),input('Hours at service (optional)','reading','',meter+' disabled'))+
+    '<label>Service notes<textarea name="notes" rows="3"></textarea></label>',f=>{
+      const hours=num(f.reading);
+      data.history.push({task:null,vessel:f.vessel,asset:f.asset,name:requireText(f.name,'the work completed'),
+        date:f.date,hours,action:'Misc work',notes:f.notes.trim()});
+      return 'Completed misc work saved to service history.';
+    },target=>{
+      const meterField=form.elements.reading;
+      if(target.name==='vessel') form.elements.asset.innerHTML=equipment(target.value).map(([id,label])=>option(id,label,'')).join('');
+      if(target.name==='vessel'||target.name==='asset'){
+        meterField.disabled=!form.elements.asset.value;
+        meterField.value='';
+      }
+    });
+}
+function logEditor(id){
+  const tasks=data.tasks.filter(t=>!t.done);
+  if(!tasks.length) return miscEditor(vesselFilter);
+  const find=id=>tasks.find(t=>t.id===id);
+  const selected=find(id)||tasks[0];
+  const needsHours=t=>t.dueHours!=null||t.hours!=null;
+  const taskOptions=tasks.map(t=>[t.id,`${vessel(t.vessel).name} · ${asset(t.asset)?.name||'Vessel-wide'} · ${t.name}`]);
+  const miscLink=id?'':`<div>${btn('Log misc work','misc',vesselFilter,'small')}</div>`;
+  edit('Log maintenance',miscLink+field('Task','task',taskOptions,selected.id)+
+    grid(input('Service date','date',today(),date+` required max="${today()}"`),input('Hours at service','reading','',meter+(needsHours(selected)?' required':'')))+
+    field('Action','action',[['','—'],['I','Inspect'],['C','Change'],['Replace','Replace'],['Service','Service'],['Repair','Repair']],'')+
+    '<label>Service notes<textarea name="notes" rows="3"></textarea></label>',f=>{
+      const task=data.tasks.find(t=>t.id===f.task), hours=num(f.reading);
+      const a=asset(task.asset);
+      if(needsHours(task)&&hours==null) throw new Error('Enter the hours at service for this task.');
+      if(hours!=null&&!a) throw new Error('Meter hours require equipment.');
+      data.history.push({task:task.id,vessel:task.vessel,asset:task.asset,name:task.name,date:f.date,hours,action:f.action,notes:f.notes.trim()});
+      if(a&&hours!=null&&(a.reading==null||(f.date>=a.readingDate&&hours>=a.reading))){
+        a.reading=hours;
+        a.readingDate=f.date;
+      }
+      task.dueDate=task.days?addDays(f.date,task.days):'';
+      task.dueHours=task.hours?hours+task.hours:null;
+      task.done=!task.days&&!task.hours;
+      return task.done?'Maintenance logged. Task completed.':'Maintenance logged. Next service scheduled.';
+    },target=>{
+      if(target.name==='task'){
+        form.elements.reading.required=needsHours(find(target.value));
+        form.elements.reading.value='';
+      }
+    });
+}
+function navigate(next,vid='',aid=''){
+  page=next; vesselFilter=vid; assetFilter=aid; statusFilter='';
+  if(next!=='Vessels') detail=null;
+  render();
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-action]');
+  if(!button) return;
+  const {action,id}=button.dataset;
+  const actions={
+    nav:()=>{detail=null;navigate(id);},cancel:()=>dialog.close(),
+    'vessel-new':()=>vesselEditor(), 'vessel-edit':()=>vesselEditor(id),
+    'open-vessel':()=>{detail=id;render();},'all-vessels':()=>{detail=null;render();},
+    'asset-new':()=>equipmentEditor(id),'asset-edit':()=>equipmentEditor(asset(id).vessel,id),
+    'asset-tasks':()=>navigate('Schedule',asset(id).vessel,id),'vessel-tasks':()=>navigate('Schedule',id),
+    reading:()=>readingEditor(id),log:()=>logEditor(id),misc:()=>{dialog.close();miscEditor(id);},task:()=>taskEditor('',id),'new-task':()=>taskEditor(id)
+  };
+  actions[action]?.();
+});
+$('#view').addEventListener('change',e=>{
+  const {name,value}=e.target;
+  if(name==='vessel'){vesselFilter=value;assetFilter='';}
+  if(name==='asset') assetFilter=value;
+  if(name==='state') statusFilter=value;
+  render();
+  $('#view select[name="'+name+'"]')?.focus();
+});
+window.addEventListener('storage',e=>{
+  if(e.key!==key) return;
+  if(dialog.open) dialog.close();
+  data=JSON.parse(e.newValue)||seed;
+  render();
+});
+let lastDay=today();
+setInterval(()=>{
+  if(today()===lastDay) return;
+  lastDay=today();
+  render();
+},30000);
+render();
+</script></body></html>
